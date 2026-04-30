@@ -1,0 +1,239 @@
+{
+    "ttt888": {
+       "touch": false,
+       "s3_bucket": "lmbda",
+       "app_function": "tests.test_app.hello_world",
+       "use_precompiled_packages": false,
+       "callbacks": {
+           "settings": "tests.test_app.callback",
+           "post": "tests.test_app.callback",
+           "zip": "test_settings.callback"
+       },
+       "delete_local_zip": true,
+       "ephemeral_storage": {
+           "Size": 1024
+       },
+       "debug": true,
+       "parameter_depth": 2,
+       "prebuild_script": "tests.test_app.prebuild_me",
+       "environment_variables": {
+           "TEST_ENV_VAR": "test_value"
+       },
+       "context_header_mappings": {
+           "CognitoIdentityId": "identity.cognitoIdentityId",
+           "APIStage": "stage"
+       },
+       "events": [
+           {
+               "function": "tests.test_app.schedule_me",
+               "expression": "rate(1 minute)"
+           },
+           {
+               "function": "test.test_app.method",
+               "event_source": {
+                   "arn": "arn:aws:sns:::1",
+                   "events": [
+                     "sns:Publish"
+                   ]
+               }
+           },
+           {
+               "function": "test.test_app.method_filters",
+               "event_source": {
+                   "arn": "arn:aws:sns:::with-filters",
+                   "filters": {
+                        "interests": ["python", "aws", "zappa"],
+                        "version": ["1.0"]
+                    },
+                   "events": [
+                     "sns:Publish"
+                   ]
+               }
+           }
+       ],
+       "cognito": {
+           "user_pool": "user-pool-id",
+           "triggers": [
+                {"source": "PreSignUp_SignUp",
+                 "function": "test.tasks.pre_signup_function"
+                }
+            ]
+      }
+    },
+    "devor": {
+       "s3_bucket": "lmbda",
+       "app_function": "tests.test_app.hello_world",
+       "callbacks": {
+           "settings": "test_settings.callback",
+           "post": "test_settings.callback",
+           "zip": "test_settings.callback"
+       },
+       "delete_local_zip": true,
+       "debug": true,
+       "parameter_depth": 2,
+       "prebuild_script": "test_settings.prebuild_me",
+       "events": [{
+          "function": "tests.test_app.schedule_me",
+          "expression": "rate(1 minute)"
+       }]
+    },
+    "extendo": {
+       "extends": "ttt888",
+       "touch": true,
+       "prebuild_script": "test_settings.prebuild_me",
+       "environment_variables": {
+          "EXTENDO": "You bet"
+       }
+    },
+    "extendo2": {
+       "extends": "extendo",
+       "s3_bucket": "lmbda2"
+    },
+    "slim_handler": {
+       "extends": "ttt888",
+       "slim_handler": true,
+       "delete_local_zip": true
+    },
+    "deprecated_remote_env": {
+       "s3_bucket": "lmbda",
+       "remote_env_bucket": "lmbda-env",
+       "remote_env_file": "dev/env.json"
+    },
+    "remote_env": {
+       "s3_bucket": "lmbda",
+       "remote_env": "s3://lmbda-env/prod/env.json"
+    },
+    "extendofail": {
+       "extends": "failfail",
+       "prebuild_script": "test_settings.prebuild_me",
+       "environment_variables": {
+          "EXTENDO": "You bet"
+       }
+    },
+    "invalid_ephemeral_storage_out_of_range": {
+        "extends": "ttt888",
+        "ephemeral_storage": {
+            "Size": 99999
+        }
+    },
+    "invalid_ephemeral_storage_missing_key": {
+        "extends": "ttt888",
+        "ephemeral_storage": {
+            "BadKey": 1024
+        }
+    },
+    "build_package_only_delete_local_zip_false": {
+      "delete_local_zip": false,
+      "use_precompiled_packages": false,
+      "delete_s3_zip": false
+    },
+    "build_package_only_delete_local_zip_true": {
+      "delete_local_zip": true,
+      "use_precompiled_packages": false,
+      "delete_s3_zip": false
+    },
+    "lambda_concurrency_enabled": {
+        "extends": "ttt888",
+        "lambda_concurrency": 6
+    },
+    "function_url_enabled": {
+        "extends": "ttt888",
+        "function_url_enabled": true
+     },
+    "apigateway_v2": {
+        "s3_bucket": "lmbda",
+        "app_function": "tests.test_app.hello_world",
+        "apigateway_version": "v2",
+        "delete_local_zip": true,
+        "debug": true
+     },
+    "addtextmimetypes": {
+       "s3_bucket": "lmbda",
+       "app_function": "tests.test_app.hello_world",
+       "delete_local_zip": true,
+       "binary_support": true,
+       "additional_text_mimetypes": ["application/custommimetype"]
+    },
+    "arch_arm64": {
+        "s3_bucket": "lmbda",
+        "app_function": "tests.test_app.hello_world",
+        "delete_local_zip": true,
+        "debug": true,
+        "architecture": "arm64"
+     },
+     "archfail": {
+        "s3_bucket": "lmbda",
+        "app_function": "tests.test_app.hello_world",
+        "delete_local_zip": true,
+        "debug": true,
+        "architecture": "invalid_architecture"
+     },
+     "efs_config_true": {
+        "extends": "ttt888",
+        "vpc_config": {
+            "SubnetIds": ["subnet-12345678"],
+            "SecurityGroupIds": ["sg-12345678"]
+        },
+        "efs_config": true
+     },
+     "efs_config_dict": {
+        "extends": "ttt888",
+        "vpc_config": {
+            "SubnetIds": ["subnet-12345678"],
+            "SecurityGroupIds": ["sg-12345678"]
+        },
+        "efs_config": {
+            "LocalMountPath": "/mnt/data"
+        }
+     },
+     "efs_config_dict_with_arn": {
+        "extends": "ttt888",
+        "vpc_config": {
+            "SubnetIds": ["subnet-12345678"],
+            "SecurityGroupIds": ["sg-12345678"]
+        },
+        "efs_config": {
+            "Arn": "arn:aws:elasticfilesystem:us-east-1:123456789012:access-point/fsap-12345678",
+            "LocalMountPath": "/mnt/models"
+        }
+     },
+     "efs_config_list": {
+        "extends": "ttt888",
+        "vpc_config": {
+            "SubnetIds": ["subnet-12345678"],
+            "SecurityGroupIds": ["sg-12345678"]
+        },
+        "efs_config": [
+            {"LocalMountPath": "/mnt/data"},
+            {
+                "Arn": "arn:aws:elasticfilesystem:us-east-1:123456789012:access-point/fsap-12345678",
+                "LocalMountPath": "/mnt/models"
+            }
+        ]
+     },
+     "efs_config_no_vpc": {
+        "extends": "ttt888",
+        "efs_config": true
+     },
+     "efs_config_invalid_mount_path": {
+        "extends": "ttt888",
+        "vpc_config": {
+            "SubnetIds": ["subnet-12345678"],
+            "SecurityGroupIds": ["sg-12345678"]
+        },
+        "efs_config": {
+            "LocalMountPath": "/data"
+        }
+     },
+     "efs_config_duplicate_mount_path": {
+        "extends": "ttt888",
+        "vpc_config": {
+            "SubnetIds": ["subnet-12345678"],
+            "SecurityGroupIds": ["sg-12345678"]
+        },
+        "efs_config": [
+            {"LocalMountPath": "/mnt/data"},
+            {"LocalMountPath": "/mnt/data"}
+        ]
+     }
+}
